@@ -10,28 +10,25 @@ typedef struct{
 }Pessoa;
 typedef struct{
     Pessoa *pessoas;
-    int top;
-    int base;
+    Pessoa *top;
+    Pessoa *base;
     int limite;
 }Stack;
 
-void Reset(Stack *stack){
-    stack->top = NULL;
-    stack->base = NULL;
-    stack->limite = 0;
-}
-
 bool Full(Stack *stack){
-    return stack->top == MAX - 1;
+    return stack->top == stack->pessoas + stack->limite;
 }
 bool Empty(Stack *stack){
-    return stack->base == 0;
+    return stack->top == stack->base;
   
 }
+void Clear(Stack *stack){
+    stack->top = stack->base;
+}
 
-bool Push(Stack *stack, Pessoa *pessoas){
+bool Push(Stack *stack, Pessoa *pessoa){
     if(!Full(stack)){
-        stack->pessoas[stack->top] = *pessoas;
+            *(stack->top) = *pessoa;
         stack->top++;
         return true;
     }else{
@@ -40,40 +37,36 @@ bool Push(Stack *stack, Pessoa *pessoas){
 
 }
 void Pop(Stack *stack, Pessoa *pessoa){
-    if(stack->top == 0)
-    return;
-
-    stack->top--;
-    *pessoa = stack->pessoas[stack->top];
-
-}
-Clear(Stack *stack){
-    printf("\nCleaning... \n");
-    while(!Empty(stack)){
-        Pessoa pessoa;
-        Pop(stack, &pessoa);
+    if(!Empty(stack)){
+        stack->top--;
+        *pessoa = *(stack->top);
     }
-    return 0;
 }
+
 
 void List(Stack *stack){
     printf("\nListing... \n");
-    while(!Empty(stack)){
-        Pessoa pessoa;
-        Pop(stack, &pessoa);
-        printf("\n%s", pessoa.name);
-        printf("\n%d", pessoa.age);
+    Pessoa *aux = stack->top;
+    while(aux != stack->base)
+    {
+        aux--;
+        printf("\n%s", aux->name);
+        printf("\n%d", aux->age);
     }
 }
 
 
 int main() {
-    char name[30];
-    int age;
-    
     Stack stack;
-    int choice = 0;
-    while(1){
+    Pessoa pessoas[MAX];
+
+    stack.pessoas = pessoas;
+    stack.top = stack.base = pessoas;
+    stack.limite = MAX;
+
+    int choice;
+    while(1)
+    {
         printf("\n Menu \n");
         printf("\n 1.Push \n");
         printf("\n 2.Pop\n");
@@ -86,41 +79,43 @@ int main() {
         switch (choice)
         {
         case 1:{
+            char name[30];
+            int age;
             printf("digite o name: \n");
             scanf("%s", name);
             printf("digite a age: ");
             scanf("%d", &age);
+
             Pessoa pessoa;
-            strcpy(stack.top = name, age);
-            Push(&stack, &pessoa);
-            printf("\nPushing... \n");
-            printf("\n%s", pessoa.name);
-            printf("\n%d", pessoa.age);
+            strcpy(pessoa.name, name);
+            pessoa.age = age;
+            if(Push(&stack, &pessoa))
+                printf("\nPushing... \n");
+            else
+                printf("\nStack is full\n");
             break;
         }
             
-        case 2:
+        case 2:{
             Pessoa pessoa;
             Pop(&stack, &pessoa);
             printf("\nPoping... \n");
             printf("\n%s", pessoa.name);
             printf("\n%d", pessoa.age);
             break;
-
+        }
         case 3:
             Clear(&stack);
             break;
         case 4:
             List(&stack);
-             break;
+            break;
 
         case 5:
             exit(0);
             break;
  
     }
-
-
     }
- 
+return 0;
 }
