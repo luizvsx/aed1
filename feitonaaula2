@@ -1,0 +1,47 @@
+#include <stdio.h>
+#include<stdlib.h>
+typedef struct Fila{
+    int *info;
+    int primeiro;
+    int ultimo;
+    int nDeItens;
+}Fila;
+init(); //criar a fila
+push(); //insetir um valores de students e sandwiches em dois vetores
+
+
+pop( Fila *info){
+return printf("Aluno da frente pega o sanduíche de cima e sai da fila fazendo alunos");      
+    }
+
+reorganizar();//atualizar os ponteiros de ultimo e primeiro, que fará o primeiro virar o ultimo e os restando andar 1
+
+
+int countStudents(int* students, int studentsSize, int* sandwiches, int sandwichesSize){
+    for(int i = 0; i < studentsSize; i++){
+        if(students[i] == sandwiches[i]){ // aluno pega o lanche e sai da fila
+            pop(); // implentar pra remover da fila
+            studentsSize--; //tamanho da fila diminui
+        }else{                                   //aluno nao pega o lanche e volta pro fim da fila
+                                                //atualizar os ponteiros do primeiro e do ultimo
+            for(int j = 0; j < studentsSize - 1; j++){
+                students[j] = students[j + 1];
+            }
+            int temp = students[i];
+            students[studentsSize] = temp;
+
+        return sizeof(students[i]/sizeof(students[0]));
+        }
+        
+    }
+}
+int main()
+{   int i;
+    int students[] = {1, 1 ,0 ,0};
+    int sandwiches[] = {0, 1, 0, 1};
+    int studentsSize = sizeof(students[i]/sizeof(students[0]));
+    int sandwichesSize = sizeof(sandwiches[i]/sizeof(sandwiches[0]));
+    int result = countStudents(&students, &sandwiches, studentsSize, sandwichesSize);
+
+    return 0;
+}
