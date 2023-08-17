@@ -1,103 +1,163 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "matrix.h"
 
 typedef struct matrix {
     struct matrix* right;
     struct matrix* below;
     int line;
     int column;
-    int info;
+    float info;
 } Matrix;
 
-Matrix* matrix_create(int input[4][4]) {
-    Matrix* head = (Matrix*)malloc(sizeof(Matrix));
-    if (head == NULL) {
-        printf("Erro de alocacao de memoria");
-        exit(1);
-    }
-    head->right = head;
-    head->below = head;
+Matrix* matrix_create();
+void matrix_print(Matrix* m);/*
+void matrix_destroy(Matrix* m);
+Matrix* matrix_add(Matrix* m, Matrix* n);
+Matrix* matrix_multiply(Matrix* m, Matrix* n);
+Matrix* matrix_transpose(Matrix* m);
+float matrix_getelem(Matrix* m, int x, int y);
+void matrix_setelem(Matrix* m, int x, int y, float elem);
+*/
+int main(void) {
+
+    Matrix *A = matrix_create();
+    matrix_print(A);
+    Matrix *B = matrix_create();
+    matrix_print(B);
+    /*
+    Matrix *C = matrix_add(A, B);
+    matrix_print(C);
+    matrix_destroy(C);
+    C = matrix_multiply(A, B);
+    matrix_print(C);
+    matrix_destroy(C);
+    C = matrix_transpose(A);
+    matrix_print(C);
+    matrix_destroy(C);
+    matrix_destroy(A);
+    matrix_destroy(B);
+*/
+    return 0;
+}
+
+Matrix* matrix_create() {
+    Matrix* head = malloc(sizeof(Matrix));
+    head->right = NULL;
+    head->below = NULL;
     head->line = -1;
     head->column = -1;
     head->info = 0;
 
-    Matrix* aux = head;
+    Matrix* l12 = malloc(sizeof(Matrix));
+    l12->line = -1;
+    l12->column = 0;
+    l12->info = 0;
+    l12->right = head;
+    l12->below = l12->below;
+        
+    head->right = l12;
 
-    // Criação das células da matriz nas linhas
-    if (aux->line == -1) {
-        for (int i = 0; i < 4; i++) {
-            Matrix* newCell = (Matrix*)malloc(sizeof(Matrix));
-            newCell->line = -1;
-            newCell->column = i;
-            newCell->info = 0;
-            newCell->right = aux->right;
-            aux->right = newCell;
-            aux = aux->right;
+    Matrix* l13 = malloc(sizeof(Matrix));
+    l13->line = -1;
+    l13->column = 0;
+    l13->info = 0;
+    l13->right = head;
+    l13->below = l13->below;
+    l12->right = l13;
+    
+
+    Matrix* l14 = malloc(sizeof(Matrix));
+    l14->line = -1;
+    l14->column = 0;
+    l14->info = 0;
+    l14->right = head;
+    l14->below = l14->below;
+    l13->right = l14;
+
+    Matrix* l15 = malloc(sizeof(Matrix));
+    l15->line = -1;
+    l15->column = 0;
+    l15->info = 0;
+    l15->right = head;
+    l15->below = l15->below;
+    l14->right = l15;
+
+    //colunas
+    Matrix* l21 = malloc(sizeof(Matrix));
+    l21->line = 0;
+    l21->column = -1;
+    l21->info = 0;
+    l21->right = l21;
+    l21->below = head;
+
+    head->below = l21;
+
+    Matrix* l31 = malloc(sizeof(Matrix));
+    l31->line = 0;
+    l31->column = -1;
+    l31->info = 0;
+    l31->right = l31;
+    l31->below = head;
+    l21->below = l31;
+
+    Matrix* l41 = malloc(sizeof(Matrix));
+    l41->line = 0;
+    l41->column = -1;
+    l41->info = 0;
+    l41->right = l41;
+    l41->below = head;
+    l31->below = l41;
+
+
+    for(int i = 0; i < 4; i++){
+        for(int j = 0; i < 4; i++){
+            if(A[i][j] != 0){
+                Matrix* nova = malloc(sizeof(Matrix));
+                nova->line = i + 1;
+                nova->column = j + 1;
+                nova->info = A[i][j];
+                nova->right = head;
+                nova->below = 
+            }
         }
+
     }
-
-    aux = head->right; // Reinicializa aux para a primeira célula da linha
-
-    // Criação das células da matriz nas colunas
-    if (aux->line == -1) {
-        for (int i = 0; i < 4; i++) {
-            Matrix* newCell = (Matrix*)malloc(sizeof(Matrix));
-            newCell->line = i;
-            newCell->column = -1;
-            newCell->info = 0;
-            newCell->below = aux->below;
-            aux->below = newCell;
-            aux = aux->below;
-        }
-    }
-
-    aux = head->right; // Reinicializa aux para a primeira célula da linha
-
-    // População da matriz com os valores de input
-    // População da matriz com os valores de input
-for (int i = 0; i < 4; i++) {
-    aux = aux->below->right; // Move aux para a próxima linha
-    for (int j = 0; j < 4; j++) {
-        if (input[i][j] != 0) {
-            Matrix* newCell = (Matrix*)malloc(sizeof(Matrix));
-            newCell->line = i;
-            newCell->column = j;
-            newCell->info = input[i][j];
-            newCell->right = head->below; // Conecte à direita da célula anterior
-            head->right = newCell; // Atualize o ponteiro right da célula anterior
-            newCell->below = aux->right; // Conecte abaixo da célula na mesma coluna
-            aux->right = newCell; // Atualize o ponteiro right da célula na mesma linha
-            aux = newCell; // Atualize a célula anterior na linha
-        }
-        aux = aux->right;
-    }
-}
-
-
     return head;
 }
 
-void printMatrix(Matrix* matrix) {
-    Matrix* currentRow = matrix->below->right; // Pula a célula de cabeçalho da linha
-    while (currentRow != matrix) {
-        Matrix* currentCell = currentRow->right;
-        while (currentCell != currentRow) {
-            printf("%d ", currentCell->info);
-            currentCell = currentCell->right;
-        }
-        printf("\n");
-        currentRow = currentRow->below;
+void matrix_print(Matrix* matrix) {
+    Matrix* l12 = matrix;
+    while(l12->right != NULL){
+        printf("%f ", l12->info);
+        l12 = l12->right;
+   
+       
     }
 }
 
-int main(void) {
-    int input[4][4] = {{50, 0, 0, 0}, {10, 0, 20, 0}, {0, 0, 0, 0}, {-30, 0, -60, 5}};
-    Matrix* sparseMatrix = matrix_create(input);
-
-    printf("Matrix created and populated:\n");
-    printMatrix(sparseMatrix);
-
-    // Libere a memória alocada para a matriz (não tratada neste exemplo)
-
-    return 0;
+/*
+void matrix_destroy(Matrix* m) {
+    
+}  
 }
+Matrix* matrix_add(Matrix* m, Matrix* n) {
+    // Implement the matrix addition logic here
+}
+
+Matrix* matrix_multiply(Matrix* m, Matrix* n) {
+    // Implement the matrix multiplication logic here
+}
+
+Matrix* matrix_transpose(Matrix* m) {
+    // Implement the matrix transpose logic here
+}
+
+float matrix_getelem(Matrix* m, int x, int y) {
+    // Implement the logic to get an element from the matrix here
+}
+
+void matrix_setelem(Matrix* m, int x, int y, float elem) {
+    // Implement the logic to set an element in the matrix here
+}
+*/
