@@ -20,11 +20,11 @@ float matrix_getelem(Matrix* m, int x, int y);
 void matrix_setelem(Matrix* m, int x, int y, float elem);
 */
 int main(void) {
-
-    Matrix *A = matrix_create();
-    matrix_print(A);
-    Matrix *B = matrix_create();
-    matrix_print(B);
+    
+    Matrix *Am = matrix_create();
+    matrix_print(Am);
+   // Matrix *B = matrix_create();
+    //matrix_print(B);
     /*
     Matrix *C = matrix_add(A, B);
     matrix_print(C);
@@ -42,100 +42,82 @@ int main(void) {
 }
 
 Matrix* matrix_create() {
-    Matrix* head = malloc(sizeof(Matrix));
-    head->right = NULL;
-    head->below = NULL;
+    Matrix* head = (Matrix*)malloc(sizeof(Matrix));
+    if (head == NULL) {
+        printf("Erro de alocacao de memoria");
+        exit(1);
+    }
+    head->right = head;
+    head->below = head;
     head->line = -1;
     head->column = -1;
-    head->info = 0;
+    head->info = 0.0;
 
-    Matrix* l12 = malloc(sizeof(Matrix));
-    l12->line = -1;
-    l12->column = 0;
-    l12->info = 0;
-    l12->right = head;
-    l12->below = l12->below;
-        
-    head->right = l12;
+    Matrix* aux = head;
 
-    Matrix* l13 = malloc(sizeof(Matrix));
-    l13->line = -1;
-    l13->column = 0;
-    l13->info = 0;
-    l13->right = head;
-    l13->below = l13->below;
-    l12->right = l13;
-    
-
-    Matrix* l14 = malloc(sizeof(Matrix));
-    l14->line = -1;
-    l14->column = 0;
-    l14->info = 0;
-    l14->right = head;
-    l14->below = l14->below;
-    l13->right = l14;
-
-    Matrix* l15 = malloc(sizeof(Matrix));
-    l15->line = -1;
-    l15->column = 0;
-    l15->info = 0;
-    l15->right = head;
-    l15->below = l15->below;
-    l14->right = l15;
-
-    //colunas
-    Matrix* l21 = malloc(sizeof(Matrix));
-    l21->line = 0;
-    l21->column = -1;
-    l21->info = 0;
-    l21->right = l21;
-    l21->below = head;
-
-    head->below = l21;
-
-    Matrix* l31 = malloc(sizeof(Matrix));
-    l31->line = 0;
-    l31->column = -1;
-    l31->info = 0;
-    l31->right = l31;
-    l31->below = head;
-    l21->below = l31;
-
-    Matrix* l41 = malloc(sizeof(Matrix));
-    l41->line = 0;
-    l41->column = -1;
-    l41->info = 0;
-    l41->right = l41;
-    l41->below = head;
-    l31->below = l41;
-
-
-    for(int i = 0; i < 4; i++){
-        for(int j = 0; i < 4; i++){
-            if(A[i][j] != 0){
-                Matrix* nova = malloc(sizeof(Matrix));
-                nova->line = i + 1;
-                nova->column = j + 1;
-                nova->info = A[i][j];
-                nova->right = head;
-                nova->below = 
-            }
+        for (int i = 0; i < 4; i++) {
+            Matrix* newCell = (Matrix*)malloc(sizeof(Matrix));
+            newCell->line = -1;
+            newCell->column = i + 1;
+            newCell->info = 0.0;
+            newCell->below = newCell;
+            newCell->right = head;
+            aux->right = newCell;
+            aux = aux->right;
         }
+    aux = head->right; // Reinicializa aux para a primeira célula da linha
+    Matrix* aux2 = head;
+    // Criação das células da matriz nas colunas   
+        for (int i = 0; i < 4; i++) {
+            Matrix* newCell = (Matrix*)malloc(sizeof(Matrix));
+            newCell->line = i + 1;
+            newCell->column = -1;
+            newCell->info = 0.0;
+            newCell->right = newCell;
+            newCell->below = head;
+            aux2->below = newCell;
+            aux2 = aux2->below;
+        }
+    
+    aux = head->right; // Reinicializa aux para a primeira célula da linha
+    aux2 = head->below;
 
-    }
-    return head;
+    // abrir o vetor e colocar os valores diferentes de zero na matriz
+    for (int i = 0; i < 4; i++) {
+       for(int j = 0; j < 4 ; j++){
+              if(A[i][j] != 0){
+                Matrix* newCell = (Matrix*)malloc(sizeof(Matrix));
+                newCell->line = i + 1;
+                newCell->column = j + 1;
+                newCell->info = A[i][j];
+                if(i == 0){
+                    newCell->right = aux;
+                    }if (j == 0){
+                    newCell->below = aux2;
+                    aux->below = newCell;
+                    aux2->right = newCell;
+                    }
+                newCell->right = aux->right;
+                newCell->below = aux2->below;
+                aux->right = newCell;
+                aux2->below = newCell;
+                aux = aux->below;
+              }
+       }
+    
+}
+    return head->right;
 }
 
-void matrix_print(Matrix* matrix) {
-    Matrix* l12 = matrix;
-    while(l12->right != NULL){
-        printf("%f ", l12->info);
-        l12 = l12->right;
-   
-       
+void matrix_print(Matrix* m) { //printar a linha colula e o valor
+    Matrix* aux = m;
+    while (aux != NULL) {
+        printf("Linha: %d, Coluna: %d, Valor: %f\n", aux->line, aux->column, aux->info);
+        aux = aux->below;
     }
+    
+    
 }
-
 /*
 void matrix_destroy(Matrix* m) {
     
