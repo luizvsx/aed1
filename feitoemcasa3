@@ -1,0 +1,81 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+  
+struct TreeNode {
+    int val;
+    struct TreeNode *left;
+    struct TreeNode *right;
+};
+ 
+int findDepth(struct TreeNode* root, int target, int depth, struct TreeNode** parent) {
+    if (root == NULL) {
+        return -1;
+    }
+
+    if ((root->left != NULL && root->left->val == target) || (root->right != NULL && root->right->val == target)) {
+        *parent = root;
+        return depth + 1;
+    }
+
+    int leftDepth = findDepth(root->left, target, depth + 1, parent);
+    if (leftDepth != -1) {
+        return leftDepth;
+    }
+
+    return findDepth(root->right, target, depth + 1, parent);
+}
+
+bool isCousins(struct TreeNode* root, int x, int y) {
+    int depthX = -1;
+    int depthY = -1;
+    struct TreeNode* parentX = NULL;
+    struct TreeNode* parentY = NULL;
+
+    depthX = findDepth(root, x, 0, &parentX);
+    depthY = findDepth(root, y, 0, &parentY);
+
+    if (depthX == depthY && depthX != -1 && parentX != parentY) {
+        return true;
+    }
+
+    return false;
+}
+void freeTree(struct TreeNode* node) {
+    if (node == NULL) {
+        return;
+    }
+
+    freeTree(node->left);
+    freeTree(node->right);
+    free(node);
+}
+
+int main() {
+    struct TreeNode* root = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    root->val = 1;
+    root->left = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    root->left->val = 2;
+    root->left->left = NULL;
+    root->left->right = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    root->left->right->val = 4;
+    root->left->right->left = NULL;
+    root->left->right->right = NULL;
+    root->right = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    root->right->val = 3;
+    root->right->left = NULL;
+    root->right->right = (struct TreeNode*)malloc(sizeof(struct TreeNode));
+    root->right->right->val = 5;
+    root->right->right->left = NULL;
+    root->right->right->right = NULL;
+
+    bool result = isCousins(root, 3, 5);
+
+    if (result) {
+        printf("Nodes are cousins.\n");
+    } else {
+        printf("Nodes are not cousins.\n");
+    }
+    freeTree(root);
+    return 0;
+}
