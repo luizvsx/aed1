@@ -290,3 +290,108 @@ void matrix_setelem(Matrix* m, int x, int y, float elem) {
 
     node->info = elem;
 }
+
+/////////////////////////////////////////////
+struct matrix* matrix_create() {
+    int m, n;
+    scanf("%d %d", &m, &n); // Ler o número de linhas e colunas
+
+    // Criar a célula de cabeçalho da matriz
+    struct matrix* head = (struct matrix*)malloc(sizeof(struct matrix));
+    if (head == NULL) {
+        printf("Erro de alocacao de memoria");
+        exit(1);
+    }
+    head->line = -1;
+    head->column = -1;
+    head->info = 0.0;
+    head->right = head;
+    head->below = head;
+
+    // Criar cabeçalhos de linhas
+    struct matrix* auxLine = head;
+    for (int i = 0; i < m; i++) {
+        struct matrix* newRow = (struct matrix*)malloc(sizeof(struct matrix));
+        newRow->line = i + 1;
+        newRow->column = -1;
+        newRow->info = 0.0;
+        newRow->right = newRow;
+        newRow->below = head;
+        auxLine->below = newRow;
+        auxLine = auxLine->below;
+    }
+
+    // Criar cabeçalhos de colunas
+    struct matrix* auxCol = head;
+    for (int i = 0; i < n; i++) {
+        struct matrix* newCol = (struct matrix*)malloc(sizeof(struct matrix));
+        newCol->line = -1;
+        newCol->column = i + 1;
+        newCol->info = 0.0;
+        newCol->right = head;
+        newCol->below = newCol;
+        auxCol->right = newCol;
+        auxCol = auxCol->right;
+    }
+
+    // Preencher a matriz com valores
+    int i, j;
+    float valor;
+    while (1) {
+        scanf("%d %d %f", &i, &j, &valor); // Ler a posição (i, j) e o valor
+
+        if (i == -1 && j == -1) {
+            break;
+        }
+
+        if (i <= 0 || i > m || j <= 0 || j > n) {
+            printf("Posicao invalida.\n");
+            continue;
+        }
+
+        struct matrix* newRow = head;
+        while (newRow->line != i) {
+            newRow = newRow->below;
+        }
+
+        struct matrix* newCol = head;
+        while (newCol->column != j) {
+            newCol = newCol->right;
+        }
+
+        struct matrix* newCell = (struct matrix*)malloc(sizeof(struct matrix));
+        newCell->line = i;
+        newCell->column = j;
+        newCell->info = valor;
+
+        // Inserir a célula na linha
+        struct matrix* prev = newRow;
+        while (prev->right != newRow && prev->right->column < j) {
+            prev = prev->right;
+        }
+        newCell->right = prev->right;
+        prev->right = newCell;
+
+        // Inserir a célula na coluna
+        prev = newCol;
+        while (prev->below != newCol && prev->below->line < i) {
+            prev = prev->below;
+        }
+        newCell->below = prev->below;
+        prev->below = newCell;
+    }
+
+    return head;
+}
+
+    
+void print_matrix(struct matrix* m) {
+    struct matrix* rowHeader = m->below;
+    while (rowHeader != m) {
+        struct matrix* current = rowHeader->right;
+        while (current != rowHeader) {
+            printf("%d %d %f\n", current->line, current->column, current->info);
+            current = current->right;
+        }
+        rowHeader = rowHeader->below;
+    }
