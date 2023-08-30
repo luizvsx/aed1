@@ -111,21 +111,17 @@ return head;
 }
 
     
-void print_matrix(Matrix* head) {
-    Matrix* row = head->below;
-    
-    while (row != head) {
-        Matrix* node = row->right;
-        
-        do {
-            if (node->info != 0.0) {
-                printf("Linha: %d, Coluna: %d, Valor: %.2f\n", node->line, node->column, node->info);
-            }
-            node = node->right;
-        } while (node != row->right);
-        
-        row = row->below;
+void print_matrix(struct matrix* m) {
+    struct matrix* rowHeader = m->below;
+    while (rowHeader != m) {
+        struct matrix* current = rowHeader->right;
+        while (current != rowHeader) {
+            printf("%d %d %f\n", current->line, current->column, current->info);
+            current = current->right;
+        }
+        rowHeader = rowHeader->below;
     }
+
 }
 
 void matrix_destroy(Matrix* m) {
