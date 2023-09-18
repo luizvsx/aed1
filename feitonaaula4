@@ -1,0 +1,40 @@
+#include<stdio.h>
+#include<stdlib.h>
+
+int* topKFrequent(int* nums, int numsSize, int k, int* returnSize){
+    int i, j;
+    int count = 1;
+    int* frequent =(int )malloc(k * sizeof(int));
+    //tentar ordenar os numeros do array e contar quando o numero ordenado for igual
+    
+    //se nao conseguir tentar criar um vetor de matriz pra organizar os numeros que foram mais frequentes com a qtd de frequencia
+    for(i = 0; i < numsSize; i++){
+       for(j = 1; j < numsSize; j++){
+           if(nums[i] == nums[j]){
+                count++;   
+        }   
+    }
+}
+}
+
+int main()
+{   
+    int nums[] = {1, 1, 1, 2, 2, 3};
+    int k = 2;
+    int numsSize = sizeof(nums)/sizeof(nums[0]);
+    int returnSize;
+    int* result = topKFrequent(nums, numsSize, k, &returnSize);
+
+    printf("Os %d elementos mais frequentes são: ", k);
+    for (int i = 0; i < returnSize; i++) {
+        printf("%d ", result[i]);
+    }
+    printf("\n");
+
+    // Libera a memória alocada para o resultado
+    free(result);
+
+    return 0;
+    
+return 0;
+}
