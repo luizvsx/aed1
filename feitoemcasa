@@ -1,0 +1,72 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int frequencia;
+    int numero;
+} topK;
+
+int* topKFrequent(int* nums, int numsSize, int k, int* returnSize) {
+    topK* maisF = (topK*)malloc(numsSize * sizeof(topK));
+    int i, j;
+
+    // Inicialize o array de contagem
+    int* contados = (int*)malloc(numsSize * sizeof(int));
+    for (i = 0; i < numsSize; i++) {
+        contados[i] = 0;
+    }
+
+    // contar a frequência dos números
+    for (i = 0; i < numsSize; i++) {
+        if (!contados[i]) {
+            maisF[i].numero = nums[i];
+            maisF[i].frequencia = 1;
+            for (j = i + 1; j < numsSize; j++) {
+                if (nums[i] == nums[j]) {
+                    maisF[i].frequencia++;
+                    contados[j] = 1; // Marca como contado
+                }
+            }
+        }
+    }
+    topK aux;
+    for (i = 0; i < numsSize; i++) {
+        for (j = i + 1; j < numsSize; j++) {
+            if (maisF[i].frequencia < maisF[j].frequencia) {
+                aux = maisF[i];
+                maisF[i] = maisF[j];
+                maisF[j] = aux;
+            }
+        }
+    }
+    // pegar os k primeiros números
+    int* frequentes = (int*)malloc(k * sizeof(int));
+    for (i = 0; i < k; i++) {
+        frequentes[i] = maisF[i].numero;
+    }
+    *returnSize = k;
+    
+    free(maisF);
+    free(contados);
+
+    return frequentes;
+}
+
+int main() {
+    int nums[] = {1, 1, 1, 2, 2, 3, 3, 3};
+    int k = 2;
+    int numsSize = sizeof(nums) / sizeof(nums[0]);
+    int returnSize;
+    int* result = topKFrequent(nums, numsSize, k, &returnSize);
+
+    printf("Os %d elementos mais frequentes sao: ", k);
+    for (int i = 0; i < returnSize; i++) {
+        printf("%d ", result[i]);
+    }
+    printf("\n");
+
+    // Libera a memória alocada para o resultado
+    free(result);
+
+    return 0;
+}
